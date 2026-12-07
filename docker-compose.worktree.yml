@@ -45,7 +45,7 @@ services:
       - local-network
 
   redis:
-    image: redis:7.0
+    image: redis:8.12.1
     restart: unless-stopped
     tty: true
     command: redis-server --requirepass root
@@ -55,7 +55,7 @@ services:
           - balda-redis
 
   sqs:
-    image: softwaremill/elasticmq
+    image: softwaremill/elasticmq:1.7.1
     environment:
       - JAVA_OPTS=-Dconfig.file=/opt/elasticmq.conf
     volumes:
@@ -66,7 +66,7 @@ services:
           - balda-sqs
 
   postgres:
-    image: postgres:17.4
+    image: postgres:19.0
     restart: unless-stopped
     tty: true
     environment:
@@ -83,7 +83,7 @@ services:
   # No `ports:` here on purpose: the runtime containers reach it by hostname on
   # local-network, and this file exposes nothing to the host.
   localstack:
-    image: floci/floci:1.7.0
+    image: floci/floci:2.6.0
     environment:
       - FLOCI_HOSTNAME=localstack
     env_file:
@@ -103,7 +103,7 @@ services:
           - balda-mqtt
 
   azurite:
-    image: mcr.microsoft.com/azure-storage/azurite:latest
+    image: mcr.microsoft.com/azure-storage/azurite:3.38.0
     restart: unless-stopped
     volumes:
       - azurite_data:/data
@@ -126,8 +126,9 @@ services:
         aliases:
           - balda-azurite-blob
 
+  # Service name kept for compatibility; the image is Mailpit (MailCatcher is EOL).
   mailcatcher:
-    image: schickling/mailcatcher
+    image: axllent/mailpit:v1.34.1
     restart: unless-stopped
     networks:
       local-network:

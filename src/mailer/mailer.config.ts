@@ -4,7 +4,7 @@ import { Mailer } from "./mailer.js";
 
 /**
  * Configure your email transporter
- * For development, you can use MailCatcher (docker-compose up mailcatcher)
+ * For development, you can use Mailpit (docker compose up mailcatcher)
  * For production, use your SMTP service (Gmail, SendGrid, AWS SES, etc.)
  */
 const transporter = createTransport({

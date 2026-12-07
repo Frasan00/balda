@@ -1,4 +1,4 @@
-import type { Job, Queue } from "bullmq";
+import type { Job, QueueOptions } from "bullmq";
 import { SyncOrAsync } from "../../../type_util.js";
 
 /**
@@ -6,9 +6,9 @@ import { SyncOrAsync } from "../../../type_util.js";
  * @param options - The options for BullMQ
  * @param errorHandler - Custom error handler that will be triggered when a job fails, for logging or debug purposes
  */
-export type BullMQConfigurationOptions = ConstructorParameters<
-  typeof Queue
->[1] & { errorHandler?: (job: Job, error: Error) => SyncOrAsync };
+export type BullMQConfigurationOptions = QueueOptions & {
+  errorHandler?: (job: Job, error: Error) => SyncOrAsync;
+};
 
 export class BullMQConfiguration {
   static options: BullMQConfigurationOptions = {

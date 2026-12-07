@@ -4,7 +4,7 @@ import { Mailer } from "../../src/index.js";
 import { CustomAdapter } from "../../src/mailer/adapters/custom_adapter.js";
 import { HandlebarsAdapter } from "../../src/mailer/adapters/handlebars_adapter.js";
 
-describe("Mailer with MailCatcher", () => {
+describe("Mailer with Mailpit", () => {
   let mailer: ReturnType<typeof createTestMailer>;
 
   const createTestMailer = () => {
@@ -31,7 +31,7 @@ describe("Mailer with MailCatcher", () => {
   });
 
   afterAll(async () => {
-    console.log("\n📧 View all test emails at: http://localhost:1080");
+    console.log("\n📧 View all test emails at: http://localhost:8025");
   });
 
   describe("connection", () => {

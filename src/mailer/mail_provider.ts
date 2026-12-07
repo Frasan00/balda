@@ -41,7 +41,7 @@ export class MailProvider implements MailProviderInterface {
       from: options.from || this.defaultFrom,
     };
 
-    return this.transporter.sendMail(mailOptions);
+    await this.transporter.sendMail(mailOptions);
   }
 
   private async sendWithTemplate(options: TemplateMailOptions): Promise<void> {

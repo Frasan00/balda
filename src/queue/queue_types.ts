@@ -2,7 +2,7 @@ import type {
   SendMessageCommandInput,
   SQSClientConfig,
 } from "@aws-sdk/client-sqs";
-import type { JobsOptions, Queue } from "bullmq";
+import type { JobsOptions, QueueOptions } from "bullmq";
 import type { SendOptions } from "pg-boss";
 import type { BullMQPubSub } from "./providers/bullmq/bullmq.js";
 import type { MemoryPubSub } from "./providers/memory/memory.js";
@@ -34,7 +34,7 @@ export type SQSQueueOptions = {
   client?: SQSClientConfig;
 };
 
-export type BullMQQueueOptions = ConstructorParameters<typeof Queue>[1];
+export type BullMQQueueOptions = QueueOptions;
 
 export type PGBossQueueOptions = {
   connectionString?: string;

@@ -48,7 +48,7 @@ services:
       - local-network
 
   redis:
-    image: redis:7.0
+    image: redis:8.12.1
     container_name: balda-redis
     restart: unless-stopped
     tty: true
@@ -59,7 +59,7 @@ services:
       - local-network
 
   sqs:
-    image: softwaremill/elasticmq
+    image: softwaremill/elasticmq:1.7.1
     container_name: balda-sqs
     ports:
       - "9324:9324" # API
@@ -72,7 +72,7 @@ services:
       - local-network
 
   postgres:
-    image: postgres:17.5
+    image: postgres:19.0
     container_name: balda-postgres
     restart: unless-stopped
     tty: true
@@ -88,7 +88,7 @@ services:
   # legacy service name; the image is Floci (github.com/floci-io/floci), a MIT-licensed
   # drop-in for LocalStack's now auth-gated community image - same port, same wire protocols.
   localstack:
-    image: floci/floci:1.7.0
+    image: floci/floci:2.6.0
     ports:
       - "4566:4566"
     environment:
@@ -111,7 +111,7 @@ services:
       - local-network
 
   azurite:
-    image: mcr.microsoft.com/azure-storage/azurite:latest
+    image: mcr.microsoft.com/azure-storage/azurite:3.38.0
     container_name: balda-azurite-blob
     restart: unless-stopped
     ports:
@@ -130,13 +130,14 @@ services:
     networks:
       - local-network
 
+  # Service name kept for compatibility; the image is Mailpit (MailCatcher is EOL).
   mailcatcher:
-    image: schickling/mailcatcher
+    image: axllent/mailpit:v1.34.1
     container_name: balda-mailcatcher
     restart: unless-stopped
     ports:
       - "1025:1025" # SMTP
-      - "1080:1080" # Web UI
+      - "8025:8025" # Web UI
     networks:
       - local-network
 

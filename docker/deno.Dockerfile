@@ -1,4 +1,4 @@
-FROM denoland/deno:2.9.5
+FROM denoland/deno:2.9.8
 
 WORKDIR /app
 

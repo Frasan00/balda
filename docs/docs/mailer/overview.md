@@ -255,17 +255,17 @@ await mailer.verify(); // Verify connection
 mailer.use(provider); // Switch provider
 ```
 
-## Testing with MailCatcher
+## Testing with Mailpit
 
-For local development, use MailCatcher:
+For local development, use Mailpit:
 
 ```yaml
 # docker-compose.yml
 mailcatcher:
-  image: schickling/mailcatcher
+  image: axllent/mailpit:v1.34.1
   ports:
     - "1025:1025" # SMTP
-    - "1080:1080" # Web UI
+    - "8025:8025" # Web UI
 ```
 
 ```ts
@@ -284,4 +284,4 @@ const mailer = new Mailer(
 );
 ```
 
-Visit `http://localhost:1080` to view sent emails.
+Visit `http://localhost:8025` to view sent emails.

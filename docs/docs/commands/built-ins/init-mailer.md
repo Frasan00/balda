@@ -87,16 +87,16 @@ export const mailer = new Mailer(
 
 ## Development Setup
 
-For local development, the project includes MailCatcher in `docker-compose.yml`:
+For local development, the project includes Mailpit in `docker-compose.yml`:
 
 ```bash
 docker-compose up mailcatcher
 ```
 
-This starts MailCatcher on:
+This starts Mailpit on:
 
 - **SMTP**: `localhost:1025`
-- **Web UI**: `http://localhost:1080`
+- **Web UI**: `http://localhost:8025`
 
 Update your `.env`:
 

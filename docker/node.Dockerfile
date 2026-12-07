@@ -1,4 +1,7 @@
-FROM node:24.19.0-alpine
+FROM node:26-alpine
+
+# Official Node images no longer bundle yarn (removed with corepack in Node 25)
+RUN npm install -g yarn@1.22.1
 
 WORKDIR /app
 

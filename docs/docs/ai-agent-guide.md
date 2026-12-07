@@ -495,7 +495,7 @@ await mailer.use("sendgrid").send((b) => b.to("x@example.com").subject("...").te
 The generated `mailer.config.ts` comments show `mailer.send({ to, subject })` and `mailer.sendWithTemplate(...)`. Both are wrong — `send` takes a **builder callback** and `sendWithTemplate` is private. Use the builder-callback form above.
 :::
 
-Best practices: run MailCatcher (SMTP 1025, web UI 1080) for local dev; use `later(...)` for bulk/rate-limited sending; define multiple providers and switch with `mailer.use("provider")`.
+Best practices: run Mailpit (SMTP 1025, web UI 8025) for local dev; use `later(...)` for bulk/rate-limited sending; define multiple providers and switch with `mailer.use("provider")`.
 
 ## 17. Testing
 

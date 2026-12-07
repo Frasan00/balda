@@ -1,6 +1,6 @@
 {
   "name": "balda",
-  "version": "0.0.81",
+  "version": "0.0.82",
   "type": "module",
   "main": "./lib/index.cjs",
   "module": "./lib/index.js",
@@ -71,7 +71,8 @@
     "@aws-sdk/s3-request-presigner": "^3.1117.0",
     "@azure/storage-blob": "^12.33.0",
     "@graphql-tools/schema": "^10.1.0",
-    "@better-auth/memory-adapter": "^1.7.1",
+    "@better-auth/memory-adapter": "^1.7.29",
+    "@opentelemetry/api": "^1.10.0",
     "@sinclair/typebox": "^0.34.52",
     "@types/autocannon": "^7.12.7",
     "@types/aws-lambda": "^8.10.162",
@@ -88,7 +89,7 @@
     "@typescript-eslint/parser": "^8.68.0",
     "adminjs": "^7.8.17",
     "autocannon": "^8.0.0",
-    "better-auth": "^1.7.1",
+    "better-auth": "^1.7.29",
     "bullmq": "^6.2.1",
     "cronstrue": "^3.24.0",
     "edge.js": "^6.4.0",
@@ -100,14 +101,14 @@
     "express-formidable": "^1.2.0",
     "express-session": "^1.19.0",
     "graphql": "16.12.0",
-    "handlebars": "^4.7.9",
+    "handlebars": "^4.7.10",
     "husky": "^9.1.7",
     "ioredis": "^6.0.0",
     "json-schema-to-ts": "^3.1.1",
     "mqtt": "^5.15.2",
     "mustache": "^4.2.0",
     "node-cron": "^4.6.0",
-    "nodemailer": "^9.0.5",
+    "nodemailer": "10.6.3",
     "pg": "^8.23.0",
     "pg-boss": "^12.28.0",
     "prettier": "^3.9.6",
@@ -117,9 +118,9 @@
     "tsup": "^8.5.1",
     "tsx": "^4.23.12",
     "typescript": "^5.9.3",
-    "vitest": "4.0.18",
-    "ws": "^8.21.3",
-    "zod": "^4.4.3"
+    "vitest": "4.1.12",
+    "ws": "^8.23.1",
+    "zod": "^4.6.7"
   },
   "bin": {
     "balda": "lib/cli.js"
@@ -152,8 +153,8 @@
     "pg-boss": "^12.28.0",
     "sqs-consumer": "^15.0.3",
     "swagger-typescript-api": "^13.12.6",
-    "zod": "^4.4.3",
-    "handlebars": "^4.7.9",
+    "zod": "^4.6.7",
+    "handlebars": "^4.7.10",
     "edge.js": "^6.4.0",
     "ejs": "^6.0.1",
     "mustache": "^4.2.0"
@@ -162,7 +163,10 @@
     "graphql": "16.12.0",
     "@apollo/server/graphql": "16.12.0",
     "edge-lexer": "6.0.4",
-    "edge-parser": "9.1.0"
+    "edge-parser": "9.1.0",
+    "@graphql-tools/utils": "12.1.0",
+    "@tiptap/core": "2.27.3",
+    "@tiptap/extension-link": "2.10.4"
   },
   "engines": {
     "node": ">=22.14.0"
