@@ -5,6 +5,7 @@ import type {
   InferQueryType,
   InferSchemaType,
 } from "../server/router/path_types.js";
+import type { RedisOptions } from "ioredis";
 import type { Request } from "../server/http/request.js";
 import type { SyncOrAsync } from "../type_util.js";
 
@@ -236,18 +237,10 @@ export interface CachePluginOptions {
 
 /**
  * Redis connection options for the Redis cache provider.
+ * Accepts every ioredis `RedisOptions` field (`commandTimeout`,
+ * `enableOfflineQueue`, `retryStrategy`, `tls`, ...) plus a connection URL.
  */
-export interface CacheRedisOptions {
-  /** Redis host (default: 'localhost') */
-  host?: string;
-  /** Redis port (default: 6379) */
-  port?: number;
-  /** Redis password */
-  password?: string;
-  /** Redis database number (default: 0) */
-  db?: number;
-  /** Redis key prefix */
-  keyPrefix?: string;
+export interface CacheRedisOptions extends RedisOptions {
   /** Full Redis connection URL (overrides host/port/password/db) */
   url?: string;
 }

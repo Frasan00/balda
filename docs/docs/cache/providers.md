@@ -55,14 +55,18 @@ const server = new Server({
 
 ### Redis Connection Options
 
-| Option      | Type     | Default       | Description                                      |
-| ----------- | -------- | ------------- | ------------------------------------------------ |
-| `host`      | `string` | `'localhost'` | Redis server hostname                            |
-| `port`      | `number` | `6379`        | Redis server port                                |
-| `password`  | `string` | —             | Redis AUTH password                              |
-| `db`        | `number` | `0`           | Redis database index                             |
-| `keyPrefix` | `string` | —             | Prefix for all Redis keys                        |
-| `url`       | `string` | —             | Full Redis URL (overrides host/port/password/db) |
+Every ioredis [`RedisOptions`](https://redis.github.io/ioredis/index.html#RedisOptions) field is accepted (`retryStrategy`, `tls`, `socketTimeout`, ...). The most common ones:
+
+| Option               | Type      | Default       | Description                                               |
+| -------------------- | --------- | ------------- | --------------------------------------------------------- |
+| `host`               | `string`  | `'localhost'` | Redis server hostname                                     |
+| `port`               | `number`  | `6379`        | Redis server port                                         |
+| `password`           | `string`  | —             | Redis AUTH password                                       |
+| `db`                 | `number`  | `0`           | Redis database index                                      |
+| `keyPrefix`          | `string`  | —             | Prefix for all Redis keys                                 |
+| `url`                | `string`  | —             | Full Redis URL (overrides host/port/password/db)          |
+| `commandTimeout`     | `number`  | —             | Reject a command that gets no reply within this many ms   |
+| `enableOfflineQueue` | `boolean` | `true`        | Fail commands while disconnected instead of queueing them |
 
 ### Using a Connection URL
 

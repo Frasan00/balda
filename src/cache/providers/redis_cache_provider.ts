@@ -29,16 +29,14 @@ export class RedisCacheProvider implements CacheProvider {
       );
     }
 
-    if (this.options.url) {
-      this.redis = new Redis(this.options.url);
+    const { url, ...clientOptions } = this.options;
+
+    if (url) {
+      // ioredis lets URL values win over the options object, which is the
+      // documented precedence: the URL overrides host/port/password/db.
+      this.redis = new Redis(url, clientOptions);
     } else {
-      this.redis = new Redis({
-        host: this.options.host ?? "localhost",
-        port: this.options.port ?? 6379,
-        password: this.options.password,
-        db: this.options.db ?? 0,
-        keyPrefix: this.options.keyPrefix,
-      });
+      this.redis = new Redis(clientOptions);
     }
 
     return this.redis;
@@ -121,7 +119,12 @@ export class RedisCacheProvider implements CacheProvider {
 
   async disconnect(): Promise<void> {
     if (this.redis) {
-      await this.redis.quit();
+      try {
+        await this.redis.quit();
+      } catch {
+        // quit() rejects on a dead connection when offline queueing is off.
+        this.redis.disconnect();
+      }
       this.redis = null;
     }
   }

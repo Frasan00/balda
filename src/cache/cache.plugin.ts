@@ -24,6 +24,9 @@ export function createCacheMiddleware(
   const log = logger.child({ scope: "CacheMiddleware" });
 
   return async (req, res, next) => {
+    let lockAcquired = false;
+    let handlerRan = false;
+    let key = "";
     try {
       // Extract headers as plain object for cache key
       const headersObj: Record<string, string> = {};
@@ -50,7 +53,7 @@ export function createCacheMiddleware(
         ? await routeConfig.fromRequest(req)
         : undefined;
 
-      const key = generateCacheKey({
+      key = generateCacheKey({
         prefix: pluginOptions.keyPrefix,
         method: req.method,
         route: routePath,
@@ -79,7 +82,7 @@ export function createCacheMiddleware(
       }
 
       // Cache miss — try to acquire lock (thundering herd protection)
-      const lockAcquired = await cacheService.acquireLock(key);
+      lockAcquired = await cacheService.acquireLock(key);
 
       if (!lockAcquired) {
         const behavior = routeConfig.lockBehavior ?? pluginOptions.lockBehavior;
@@ -99,6 +102,7 @@ export function createCacheMiddleware(
       res.setHeader(CACHE_STATUS_HEADER, CacheStatus.Miss);
 
       // Call the next middleware / handler
+      handlerRan = true;
       await next();
 
       // After handler: cache the response if successful
@@ -116,15 +120,20 @@ export function createCacheMiddleware(
         }
       } catch (cacheError) {
         log.error({ error: cacheError, key }, "Failed to cache response");
-      } finally {
-        if (lockAcquired) {
-          await cacheService.releaseLock(key);
-        }
       }
     } catch (error) {
       log.error({ error }, "Cache middleware error");
       res.setHeader(CACHE_STATUS_HEADER, CacheStatus.Bypass);
+      // Once the handler ran, next() must not run again: the error handler
+      // (a global middleware) is what turns a thrown handler into a response.
+      if (handlerRan) throw error;
       return next();
+    } finally {
+      // Runs on the throw path too, so a failed handler cannot hold the lock
+      // until lockTimeout and block every later request for the same key.
+      if (lockAcquired) {
+        await cacheService.releaseLock(key);
+      }
     }
   };
 }

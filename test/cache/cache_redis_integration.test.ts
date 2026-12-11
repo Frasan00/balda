@@ -268,6 +268,28 @@ describe("Cache (Redis) — inline router config", () => {
 });
 
 // ─── CacheService invalidation via tag ───────────────────────────────────────
+// ─── Connection URL ──────────────────────────────────────────────────────────
+describe("Cache (Redis) — connection URL", () => {
+  const REDIS_URL = `redis://:${REDIS_PASSWORD}@${REDIS_HOST}:${REDIS_PORT}/0`;
+
+  it("applies options passed alongside the URL", async () => {
+    const prefixed = new RedisCacheProvider({
+      url: REDIS_URL,
+      keyPrefix: "test:url:",
+    });
+    const plain = new RedisCacheProvider({ url: REDIS_URL });
+
+    try {
+      await prefixed.set("probe", "value", 30);
+      expect(await plain.get("test:url:probe")).toBe("value");
+    } finally {
+      await prefixed.del("probe").catch(() => {});
+      await prefixed.disconnect();
+      await plain.disconnect();
+    }
+  });
+});
+
 describe("Cache (Redis) — invalidation via getCacheService", () => {
   let mockServer: MockServer;
   let redisProvider: RedisCacheProvider;
