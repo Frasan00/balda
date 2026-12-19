@@ -40,7 +40,7 @@ Day-to-day commands:
 | Command | Purpose |
 | --- | --- |
 | `npx balda serve` | Run the dev server with hot reload (auto-detects Node/Bun/Deno) |
-| `npx balda build` | Build for production (Node.js only) |
+| `npx balda build` | Build for production (`--runtime bun` for a Bun AOT standalone executable) |
 | `npx balda list` | List all available commands |
 | `npx balda key-generate` | Generate app encryption key pairs |
 | `npx balda cron-start` | Start the cron scheduler |
