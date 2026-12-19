@@ -18,7 +18,7 @@
     "npm:@sinclair/typebox@~0.34.52": "0.34.52",
     "npm:@types/autocannon@^7.12.7": "7.12.7",
     "npm:@types/aws-lambda@^8.10.162": "8.10.162",
-    "npm:@types/bun@^1.4.0": "1.4.0",
+    "npm:@types/bun@^1.5.0": "1.5.0",
     "npm:@types/deno@^2.7.0": "2.7.0",
     "npm:@types/ejs@^3.1.5": "3.1.5",
     "npm:@types/express@^5.0.6": "5.0.6",
@@ -3172,8 +3172,8 @@
         "@types/node"
       ]
     },
-    "@types/bun@1.4.0": {
-      "integrity": "sha512-K+lZULY23vRgK/CfTjFIV+tyifaNdSMlPh9j+6mQ/cLfpOznLyAuzgV/JQysyECpkBQLVMSyvjlr2fBUSA9wFQ==",
+    "@types/bun@1.5.0": {
+      "integrity": "sha512-0M9ZFP/obsQnRCvch2JAtu4i4NOCs3Joij6C/vIeAnAql2Af90NZbgrFIOY/5KCZPQ0ModYyEfF6iCD95zsawQ==",
       "dependencies": [
         "bun-types"
       ]
@@ -3937,10 +3937,11 @@
         "pg"
       ]
     },
-    "bun-types@1.4.0": {
-      "integrity": "sha512-iIKw23BspnQQYd3prITOBxeUsxBHnwzX6YJfGMuNOZzeNcMmVqzIIVGRm1l69ogaPQmb4wB6BN8mA5bE9YuC5Q==",
+    "bun-types@1.5.0": {
+      "integrity": "sha512-HRxf3tNMrtEtkN0nxmBQYyMGxXufB67mFDxuDqxjvBsPsl7w1sdegPZbB7m8I57YhK+wMCNQt3yaKI4NFATr6w==",
       "dependencies": [
-        "@types/node"
+        "@types/node",
+        "undici-types"
       ]
     },
     "bundle-require@5.1.0_esbuild@0.27.7": {
@@ -7690,7 +7691,7 @@
         "npm:@sinclair/typebox@~0.34.52",
         "npm:@types/autocannon@^7.12.7",
         "npm:@types/aws-lambda@^8.10.162",
-        "npm:@types/bun@^1.4.0",
+        "npm:@types/bun@^1.5.0",
         "npm:@types/deno@^2.7.0",
         "npm:@types/ejs@^3.1.5",
         "npm:@types/express@^5.0.6",

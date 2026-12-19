@@ -81,12 +81,12 @@ export const cron = <THandler extends TaskFn>(
     },
   });
 
-  return new Proxy(decorator, {
-    get(target, prop, receiver) {
-      if (prop === "name") {
-        return name;
-      }
-      return Reflect.get(target, prop, receiver);
-    },
-  }) as CronHandle<THandler>;
+  // Own accessor rather than a Proxy `get` trap so reflection (e.g. Vitest's
+  // toHaveProperty under Bun 1.5) sees the resolved name too.
+  Object.defineProperty(decorator, "name", {
+    get: () => name,
+    configurable: true,
+  });
+
+  return decorator as unknown as CronHandle<THandler>;
 };

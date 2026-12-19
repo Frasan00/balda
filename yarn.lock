@@ -3335,12 +3335,12 @@
     "@types/connect" "*"
     "@types/node" "*"
 
-"@types/bun@^1.4.0":
-  version "1.4.5"
-  resolved "https://registry.yarnpkg.com/@types/bun/-/bun-1.4.5.tgz#2806d63acd19367461a591d4d4d9f3d1f529b5c1"
-  integrity sha512-DpgwNI9z0L1S0gtb45QLCWgwCUcMLnsHYMJHQvpNj7erGiCGBvpggltAIeARrtobNMKMuy0UP7i56tKKgwFs/Q==
+"@types/bun@^1.5.0":
+  version "1.5.0"
+  resolved "https://registry.npmjs.org/@types/bun/-/bun-1.5.0.tgz#dd2c2632def838f44e072f47fc248ba02d122490"
+  integrity sha512-0M9ZFP/obsQnRCvch2JAtu4i4NOCs3Joij6C/vIeAnAql2Af90NZbgrFIOY/5KCZPQ0ModYyEfF6iCD95zsawQ==
   dependencies:
-    bun-types "1.4.5"
+    bun-types "1.5.0"
 
 "@types/chai@^5.2.2":
   version "5.2.3"
@@ -4187,10 +4187,10 @@ bullmq@^6.2.1:
     semver "7.8.6"
     tslib "2.9.1"
 
-bun-types@1.4.5:
-  version "1.4.5"
-  resolved "https://registry.yarnpkg.com/bun-types/-/bun-types-1.4.5.tgz#61ea56d313ebfa4a399334c6ddc34cd79dc54488"
-  integrity sha512-ECHn+9dhL3wv0G6u0+7dQvrnaimXiRDxxerYBmhTaLyJEEuvTPWk2Fye3XIf5Y++JIIiHKfQw4Z7V5D8KuiXbg==
+bun-types@1.5.0:
+  version "1.5.0"
+  resolved "https://registry.npmjs.org/bun-types/-/bun-types-1.5.0.tgz#a2fcfa4552fd732423a4503c519d3735249e877e"
+  integrity sha512-HRxf3tNMrtEtkN0nxmBQYyMGxXufB67mFDxuDqxjvBsPsl7w1sdegPZbB7m8I57YhK+wMCNQt3yaKI4NFATr6w==
   dependencies:
     "@types/node" "*"
     undici-types "*"
