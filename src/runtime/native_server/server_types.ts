@@ -5,7 +5,7 @@ import {
   type ServerOptions as HttpsServerOptions,
 } from "node:https";
 import { GraphQL } from "../../graphql/graphql.js";
-import type { NodeHttpClient } from "../../server/server_types.js";
+import type { HttpClient } from "../../server/server_types.js";
 import type { SyncOrAsync } from "../../type_util.js";
 import type { NextFunction } from "../../server/http/next.js";
 import type { Request as BaldaRequest } from "../../server/http/request.js";
@@ -24,7 +24,7 @@ export type RuntimeServer =
 
 export type RuntimeServerMap<
   T extends RunTimeType,
-  H extends NodeHttpClient = "http",
+  H extends HttpClient = "http",
 > = T extends "node"
   ? H extends "https"
     ? HttpsServer
@@ -37,15 +37,15 @@ export type RuntimeServerMap<
       ? ReturnType<typeof Deno.serve>
       : never;
 
-export type HttpsOptions<T extends NodeHttpClient> = T extends
+export type HttpsOptions<T extends HttpClient> = T extends
   "https" | "http2-secure"
   ? {
-      /** HTTPS/TLS options, required when nodeHttpClient is 'https' or 'http2-secure' */
+      /** HTTPS/TLS options, required when httpClient is 'https' or 'http2-secure' */
       httpsOptions: HttpsServerOptions;
     }
   : never;
 
-export type ServerConnectInput<H extends NodeHttpClient = NodeHttpClient> = {
+export type ServerConnectInput<H extends HttpClient = HttpClient> = {
   /** The port to listen on, defaults to 80 */
   port: number;
   /** The hostname to listen on, defaults to 0.0.0.0 */
@@ -56,8 +56,10 @@ export type ServerConnectInput<H extends NodeHttpClient = NodeHttpClient> = {
   tapOptions?: ServerTapOptions;
   /** The runtime to use for the server */
   runtime: RunTimeType;
-  /** Specific runtime HTTP client mode (http, https, http2, http2-secure) */
-  nodeHttpClient: H;
+  /** HTTP server mode */
+  httpClient?: H;
+  /** @deprecated Use httpClient instead. */
+  nodeHttpClient?: H;
   /** The graphql options to apply to the server */
   graphql?: GraphQL;
 } & (H extends "https" | "http2-secure" ? HttpsOptions<H> : {});

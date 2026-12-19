@@ -1,6 +1,6 @@
 import { GraphQL } from "../../graphql/graphql.js";
 import type { Request } from "../../server/http/request.js";
-import type { NodeHttpClient } from "../../server/server_types.js";
+import type { HttpClient } from "../../server/server_types.js";
 import type { ServerInterface } from "./server_interface.js";
 import type {
   HttpsServerOptions,
@@ -88,7 +88,7 @@ export class ServerBun implements ServerInterface {
   routes: ServerRoute[];
   tapOptions?: ServerTapOptions;
   graphql: GraphQL;
-  nodeHttpClient: NodeHttpClient;
+  httpClient: HttpClient;
   httpsOptions?: HttpsServerOptions;
   declare runtimeServer: ReturnType<typeof Bun.serve>;
   private ensureGraphQLHandler: ReturnType<
@@ -102,18 +102,18 @@ export class ServerBun implements ServerInterface {
     this.host = input?.host ?? "0.0.0.0";
     this.tapOptions = input?.tapOptions;
     this.graphql = input?.graphql ?? new GraphQL();
-    this.nodeHttpClient = input?.nodeHttpClient ?? "http";
+    this.httpClient = input?.httpClient ?? input?.nodeHttpClient ?? "http";
     this.httpsOptions =
-      this.nodeHttpClient === "https" || this.nodeHttpClient === "http2-secure"
+      this.httpClient === "https" || this.httpClient === "http2-secure"
         ? (input as unknown as ServerConnectInput<"https">)?.httpsOptions
         : undefined;
     this.ensureGraphQLHandler = createGraphQLHandlerInitializer(this.graphql);
 
     const isSecureMode =
-      this.nodeHttpClient === "https" || this.nodeHttpClient === "http2-secure";
+      this.httpClient === "https" || this.httpClient === "http2-secure";
     if (isSecureMode && !this.httpsOptions && !this.tapOptions?.bun?.tls) {
       throw new Error(
-        `httpsOptions (key, cert) are required when using ${this.nodeHttpClient} client`,
+        `httpsOptions (key, cert) are required when using ${this.httpClient} client`,
       );
     }
   }
@@ -133,8 +133,7 @@ export class ServerBun implements ServerInterface {
       (this.httpsOptions ? toBunTlsOptions(this.httpsOptions) : undefined);
     const enableHttp2 =
       http2 ??
-      (this.nodeHttpClient === "http2" ||
-        this.nodeHttpClient === "http2-secure");
+      (this.httpClient === "http2" || this.httpClient === "http2-secure");
 
     const fetchHandler = createFetchHandler({
       graphql: this.graphql,

@@ -10,7 +10,7 @@ import { Response } from "../server/http/response.js";
 import { router } from "../server/router/router.js";
 import type { Server } from "../server/server.js";
 import type { ServerOptions } from "../server/server_types.js";
-import { NodeHttpClient } from "../server/server_types.js";
+import { HttpClient } from "../server/server_types.js";
 import { MockResponse } from "./mock_response.js";
 import type { MockServerOptions } from "./mock_server_types.js";
 
@@ -18,7 +18,7 @@ import type { MockServerOptions } from "./mock_server_types.js";
  * Allows to mock server requests without needing to start the server, useful for testing purposes
  */
 export class MockServer {
-  readonly server: Server<NodeHttpClient>;
+  readonly server: Server<HttpClient>;
   private readonly logger = logger.child({ scope: "MockServer" });
   private ensureGraphQLHandler: ReturnType<
     typeof createGraphQLHandlerInitializer
@@ -26,7 +26,7 @@ export class MockServer {
   private readonly bootstrapOptions?: Pick<ServerOptions, "controllerPatterns">;
 
   constructor(
-    server: Server<NodeHttpClient>,
+    server: Server<HttpClient>,
     options?: Pick<ServerOptions, "controllerPatterns">,
   ) {
     this.server = server;

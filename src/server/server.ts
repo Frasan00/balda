@@ -79,8 +79,8 @@ import type { ClientRouter, Route } from "./router/router_type.js";
 import type { TypedMiddleware } from "./http/typed_middleware.js";
 import type {
   FetchHandler,
+  HttpClient,
   InjectFunction,
-  NodeHttpClient,
   ResolvedServerOptions,
   ServerErrorHandler,
   ServerHook,
@@ -116,7 +116,7 @@ function getPluginApplyOrder(pluginName: string): number {
 }
 
 export class Server<
-  H extends NodeHttpClient = NodeHttpClient,
+  H extends HttpClient = HttpClient,
 > implements ServerInterface {
   readonly _brand = "BaldaServer" as const;
   readonly #nativeEnv: NativeEnv = new NativeEnv();
@@ -155,13 +155,18 @@ export class Server<
    * @param options.tapOptions - Options fetch to the runtime server before the server is up and running
    * @param options.abortSignal - An optional AbortSignal to gracefully shutdown the server when aborted
    * @param options.ajvInstance - An optional AJV instance to use for validation, if not provided, a default instance will be used
-   * @param options.nodeHttpClient - The HTTP server mode, it can be "http", "https", "http2" or "http2-secure", by default it's "http", if you set it to "https" or "http2-secure" you must also provide the httpsOptions (Node.js and Bun)
-   * @param options.httpsOptions - The TLS options to use if nodeHttpClient is set to "https" or "http2-secure" (Node.js and Bun)
+   * @param options.httpClient - The HTTP server mode, it can be "http", "https", "http2" or "http2-secure", by default it's "http", if you set it to "https" or "http2-secure" you must also provide the httpsOptions (Node.js and Bun)
+   * @param options.nodeHttpClient - Deprecated alias for `httpClient`
+   * @param options.httpsOptions - The TLS options to use if httpClient is set to "https" or "http2-secure" (Node.js and Bun)
    */
   constructor(options?: ServerOptions<H>) {
     this.logger = (options?.logger ?? logger).child({ scope: "Balda" });
+    const httpClient = (options?.httpClient ??
+      options?.nodeHttpClient ??
+      "http") as H;
     this.serverOptions = {
-      nodeHttpClient: options?.nodeHttpClient ?? ("http" as H),
+      httpClient,
+      nodeHttpClient: httpClient,
       port:
         (options?.port ?? Number(this.#nativeEnv.get("PORT") || "80")) || 80,
       host: options?.host ?? this.#nativeEnv.get("HOST") ?? "0.0.0.0",
@@ -179,8 +184,7 @@ export class Server<
     }
 
     this.#httpsOptions =
-      options?.nodeHttpClient === "https" ||
-      options?.nodeHttpClient === "http2-secure"
+      httpClient === "https" || httpClient === "http2-secure"
         ? (options as ServerOptions<"https">).httpsOptions
         : undefined;
 
@@ -199,7 +203,7 @@ export class Server<
       host: this.serverOptions.host,
       tapOptions: this.serverOptions.tapOptions,
       runtime: runtime.type,
-      nodeHttpClient: this.serverOptions.nodeHttpClient,
+      httpClient: this.serverOptions.httpClient,
       httpsOptions: this.#httpsOptions,
       graphql: this.graphql,
     });

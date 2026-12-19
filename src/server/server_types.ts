@@ -91,10 +91,15 @@ export type ServerPlugin =
   | ServerPluginConfig
   | readonly (ServerRouteMiddleware | TypedMiddleware<any>)[];
 
-export type NodeHttpClient = "http" | "http2" | "https" | "http2-secure";
+export type HttpClient = "http" | "http2" | "https" | "http2-secure";
 
-export type ServerOptions<H extends NodeHttpClient = NodeHttpClient> = {
+/** @deprecated Use HttpClient instead. */
+export type NodeHttpClient = HttpClient;
+
+export type ServerOptions<H extends HttpClient = HttpClient> = {
   /** HTTP server mode: "http", "https", "http2", or "http2-secure" (Node.js and Bun), defaults to "http" */
+  httpClient?: H;
+  /** @deprecated Use httpClient instead. */
   nodeHttpClient?: H;
   /** The port to listen on, uses the PORT env if present, defaults to 80 */
   port?: number;
@@ -250,7 +255,9 @@ export type ServerOptions<H extends NodeHttpClient = NodeHttpClient> = {
 
 /** Internal resolved server options with all required properties */
 export type ResolvedServerOptions = {
-  nodeHttpClient: NodeHttpClient;
+  httpClient: HttpClient;
+  /** @deprecated Use httpClient instead. */
+  nodeHttpClient: HttpClient;
   port: number;
   host: string;
   controllerPatterns: string[];
@@ -460,10 +467,10 @@ export interface ServerInterface {
   mountExpressRouter: (basePath: string, expressRouter: ExpressRouter) => void;
 
   /**
-   * Get the node server instance, you must be using node runtime to use this method based on the nodeHttpClient option passed to the server constructor (defaults to http)
+   * Get the node server instance, you must be using node runtime to use this method based on the httpClient option passed to the server constructor (defaults to http)
    * @throws if the runtime is not node
    */
-  getNodeServer: () => RuntimeServerMap<"node", NodeHttpClient>;
+  getNodeServer: () => RuntimeServerMap<"node", HttpClient>;
 
   /**
    * Get the bun server instance, you must be using bun runtime to use this method

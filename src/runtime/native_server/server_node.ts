@@ -20,7 +20,7 @@ import { GraphQL } from "../../graphql/graphql.js";
 import { Request } from "../../server/http/request.js";
 import { Response } from "../../server/http/response.js";
 import { router } from "../../server/router/router.js";
-import { NodeHttpClient } from "../../server/server_types.js";
+import { HttpClient } from "../../server/server_types.js";
 import type { ServerInterface } from "./server_interface.js";
 import type {
   HttpMethod,
@@ -56,13 +56,13 @@ function jsonSerialize(value: unknown): string {
     .replace(/&/g, "\\u0026");
 }
 
-export class ServerNode<H extends NodeHttpClient> implements ServerInterface {
+export class ServerNode<H extends HttpClient> implements ServerInterface {
   port: number;
   host: string;
   routes: ServerRoute[];
   tapOptions?: ServerTapOptions;
   runtimeServer!: NodeServer;
-  nodeHttpClient: H;
+  httpClient: H;
   httpsOptions?: HttpsServerOptions;
   graphql: GraphQL;
   private ensureGraphQLHandler: ReturnType<
@@ -75,10 +75,10 @@ export class ServerNode<H extends NodeHttpClient> implements ServerInterface {
     this.port = input?.port ?? 80;
     this.host = input?.host ?? "0.0.0.0";
     this.tapOptions = input?.tapOptions;
-    this.nodeHttpClient = input?.nodeHttpClient ?? ("http" as H);
+    this.httpClient =
+      input?.httpClient ?? input?.nodeHttpClient ?? ("http" as H);
     this.httpsOptions =
-      input?.nodeHttpClient === "https" ||
-      input?.nodeHttpClient === "http2-secure"
+      this.httpClient === "https" || this.httpClient === "http2-secure"
         ? (input as unknown as ServerConnectInput<"https">)?.httpsOptions
         : undefined;
 
@@ -87,14 +87,14 @@ export class ServerNode<H extends NodeHttpClient> implements ServerInterface {
 
     // Only HTTP/2 protocols need header filtering for pseudo-headers
     this.needsHeaderFiltering =
-      this.nodeHttpClient === "http2" || this.nodeHttpClient === "http2-secure";
+      this.httpClient === "http2" || this.httpClient === "http2-secure";
 
     this.createServerWithHandler();
   }
 
   get url(): string {
     const protocol =
-      this.nodeHttpClient === "https" || this.nodeHttpClient === "http2-secure"
+      this.httpClient === "https" || this.httpClient === "http2-secure"
         ? "https"
         : "http";
     return `${protocol}://${this.host}:${this.port}`;
@@ -301,11 +301,11 @@ export class ServerNode<H extends NodeHttpClient> implements ServerInterface {
   private createServer(
     handler: (req: IncomingMessage, res: ServerResponse) => Promise<void>,
   ): NodeServer {
-    if (this.nodeHttpClient === "http") {
+    if (this.httpClient === "http") {
       return createServer(handler);
     }
 
-    if (this.nodeHttpClient === "http2") {
+    if (this.httpClient === "http2") {
       return http2CreateServer(
         handler as unknown as (
           req: Http2ServerRequest,
@@ -314,7 +314,7 @@ export class ServerNode<H extends NodeHttpClient> implements ServerInterface {
       );
     }
 
-    if (this.nodeHttpClient === "http2-secure") {
+    if (this.httpClient === "http2-secure") {
       if (!this.httpsOptions) {
         throw new Error(
           "httpsOptions (key, cert) are required when using http2-secure client",

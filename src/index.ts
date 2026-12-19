@@ -143,6 +143,7 @@ export type {
 } from "./server/router/path_types.js";
 export type {
   FetchHandler,
+  HttpClient,
   InjectFunction,
   NodeHttpClient,
   ServerErrorHandler,

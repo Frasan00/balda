@@ -309,7 +309,7 @@ console.log(server.isListening); // true/false
 ### Utility Methods
 
 ```typescript
-import type { NodeHttpClient } from "balda";
+import type { HttpClient } from "balda";
 
 declare module "balda" {
   interface Server {
@@ -427,12 +427,12 @@ the full support table and details.
 
 ## HTTPS and HTTP/2 Server Options
 
-On Node.js and Bun, you can specify which HTTP server mode to use via the `nodeHttpClient` option:
+On Node.js and Bun, you can specify which HTTP server mode to use via the `httpClient` option (`nodeHttpClient` remains as a deprecated alias):
 
 ```typescript
 const server = new Server({
   port: 3000,
-  nodeHttpClient: "http", // 'http' | 'http2' | 'https' | 'http2-secure'
+  httpClient: "http", // 'http' | 'http2' | 'https' | 'http2-secure'
 });
 ```
 
@@ -447,14 +447,14 @@ const server = new Server({
 
 ### HTTPS Configuration
 
-When using `nodeHttpClient: 'https'`, you **must** provide the `httpsOptions` with your TLS certificate and key:
+When using `httpClient: 'https'`, you **must** provide the `httpsOptions` with your TLS certificate and key:
 
 ```typescript
 import fs from "fs";
 
 const server = new Server({
   port: 443,
-  nodeHttpClient: "https",
+  httpClient: "https",
   httpsOptions: {
     key: fs.readFileSync("./certs/private-key.pem"),
     cert: fs.readFileSync("./certs/certificate.pem"),
@@ -468,14 +468,14 @@ server.listen(({ url }) => {
 
 ### HTTP/2 Secure Configuration
 
-For HTTP/2 with TLS (the standard way browsers connect via HTTP/2), use `nodeHttpClient: 'http2-secure'`:
+For HTTP/2 with TLS (the standard way browsers connect via HTTP/2), use `httpClient: 'http2-secure'`:
 
 ```typescript
 import fs from "fs";
 
 const server = new Server({
   port: 443,
-  nodeHttpClient: "http2-secure",
+  httpClient: "http2-secure",
   httpsOptions: {
     key: fs.readFileSync("./certs/private-key.pem"),
     cert: fs.readFileSync("./certs/certificate.pem"),
@@ -498,7 +498,7 @@ Both `'https'` and `'http2-secure'` require `httpsOptions`. You can pass any val
 ```typescript
 const server = new Server({
   port: 443,
-  nodeHttpClient: "http2-secure",
+  httpClient: "http2-secure",
   httpsOptions: {
     key: fs.readFileSync("./certs/private-key.pem"),
     cert: fs.readFileSync("./certs/certificate.pem"),
@@ -514,12 +514,12 @@ For local development, you can generate self-signed certificates using tools lik
 :::
 
 :::note
-The `httpsOptions` property is **only available** when `nodeHttpClient` is set to `'https'` or `'http2-secure'`. TypeScript will enforce this at compile time.
+The `httpsOptions` property is **only available** when `httpClient` is set to `'https'` or `'http2-secure'`. TypeScript will enforce this at compile time.
 :::
 
 ### Bun
 
-On Bun, the same `nodeHttpClient` and `httpsOptions` options map to `Bun.serve({ tls, http2 })`. Bun's `TLSOptions` also accept `Bun.file(...)` values, so you can use Bun-native TLS options directly through `tapOptions.bun` together with `http2`:
+On Bun, the same `httpClient` and `httpsOptions` options map to `Bun.serve({ tls, http2 })`. Bun's `TLSOptions` also accept `Bun.file(...)` values, so you can use Bun-native TLS options directly through `tapOptions.bun` together with `http2`:
 
 ```typescript
 const server = new Server({

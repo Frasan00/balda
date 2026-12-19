@@ -71,7 +71,7 @@ async function http2Get(
 }
 
 describeBun("Bun TLS and HTTP/2 server modes", () => {
-  it("serves HTTPS via nodeHttpClient: https and reports an https url", async () => {
+  it("serves HTTPS via httpClient: https and reports an https url", async () => {
     router.get("/ping", (_req, res) => {
       res.ok({ ok: true });
     });
@@ -80,7 +80,7 @@ describeBun("Bun TLS and HTTP/2 server modes", () => {
     server = new Server({
       host: "127.0.0.1",
       swagger: false,
-      nodeHttpClient: "https",
+      httpClient: "https",
       httpsOptions: { key, cert },
     });
 
@@ -95,7 +95,7 @@ describeBun("Bun TLS and HTTP/2 server modes", () => {
     expect(await res.json()).toEqual({ ok: true });
   });
 
-  it("serves HTTP/2 over TLS via nodeHttpClient: http2-secure", async () => {
+  it("serves HTTP/2 over TLS via httpClient: http2-secure", async () => {
     router.get("/h2", (_req, res) => {
       res.ok({ protocol: "h2" });
     });
@@ -103,7 +103,7 @@ describeBun("Bun TLS and HTTP/2 server modes", () => {
     server = new Server({
       host: "127.0.0.1",
       swagger: false,
-      nodeHttpClient: "http2-secure",
+      httpClient: "http2-secure",
       httpsOptions: { key, cert },
     });
     await listenEphemeral(server);
@@ -119,7 +119,7 @@ describeBun("Bun TLS and HTTP/2 server modes", () => {
     expect(await h1.json()).toEqual({ protocol: "h2" });
   });
 
-  it("serves cleartext HTTP/2 via nodeHttpClient: http2", async () => {
+  it("serves cleartext HTTP/2 via httpClient: http2", async () => {
     router.get("/h2c", (_req, res) => {
       res.ok({ protocol: "h2c" });
     });
@@ -127,7 +127,7 @@ describeBun("Bun TLS and HTTP/2 server modes", () => {
     server = new Server({
       host: "127.0.0.1",
       swagger: false,
-      nodeHttpClient: "http2",
+      httpClient: "http2",
     });
     await listenEphemeral(server);
     const port = bunPort(server);
@@ -162,12 +162,33 @@ describeBun("Bun TLS and HTTP/2 server modes", () => {
     expect(JSON.parse(h2.body)).toEqual({ native: true });
   });
 
+  it("still accepts the deprecated nodeHttpClient alias", async () => {
+    router.get("/alias", (_req, res) => {
+      res.ok({ alias: true });
+    });
+
+    server = new Server({
+      host: "127.0.0.1",
+      swagger: false,
+      nodeHttpClient: "https",
+      httpsOptions: { key, cert },
+    });
+    await listenEphemeral(server);
+    const port = bunPort(server);
+
+    expect(server.serverOptions.httpClient).toBe("https");
+    expect(server.url.startsWith("https://")).toBe(true);
+    const res = await httpsGet(port, "/alias");
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ alias: true });
+  });
+
   it("requires httpsOptions for https/http2-secure modes", () => {
     expect(
       () =>
         new Server({
           host: "127.0.0.1",
-          nodeHttpClient: "https",
+          httpClient: "https",
         } as never),
     ).toThrow("httpsOptions (key, cert) are required");
   });

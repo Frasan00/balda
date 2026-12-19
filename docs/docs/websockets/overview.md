@@ -48,7 +48,7 @@ import { WebSocketServer } from "ws";
 const server = new Server({
   port: 8080,
   host: "0.0.0.0",
-  nodeHttpClient: "http",
+  httpClient: "http",
 });
 
 // Get the underlying Node.js server
