@@ -1,15 +1,24 @@
-import { gzip as gzipCb } from "node:zlib";
+import {
+  brotliCompress as brotliCompressCb,
+  constants as zlibConstants,
+  gzip as gzipCb,
+} from "node:zlib";
 import { promisify } from "node:util";
 import type { ServerRouteMiddleware } from "../../runtime/native_server/server_types.js";
 import type { NextFunction } from "../../server/http/next.js";
 import type { Request } from "../../server/http/request.js";
 import type { Response } from "../../server/http/response.js";
-import type { CompressionOptions } from "./compression_types.js";
+import type {
+  CompressionEncoding,
+  CompressionOptions,
+} from "./compression_types.js";
 
 const gzip = promisify(gzipCb);
+const brotliCompress = promisify(brotliCompressCb);
 
 const DEFAULT_THRESHOLD = 1024; // 1KB
 const DEFAULT_LEVEL = 6;
+const DEFAULT_BROTLI_QUALITY = 4;
 
 // Default compressible content types
 const DEFAULT_FILTER = [
@@ -22,9 +31,9 @@ const DEFAULT_FILTER = [
 ];
 
 /**
- * Compression middleware for gzip compression of response bodies.
+ * Compression middleware for Brotli (preferred) and gzip compression of response bodies.
  *
- * Uses async gzip to avoid blocking the event loop on large payloads.
+ * Uses async compression to avoid blocking the event loop on large payloads.
  * Always emits `Vary: Accept-Encoding` to prevent cache poisoning.
  *
  * BREACH/CRIME note: if an endpoint reflects user-controlled data in a compressed
@@ -37,16 +46,22 @@ export const compression = (
 ): ServerRouteMiddleware => {
   const threshold = options?.threshold ?? DEFAULT_THRESHOLD;
   const level = Math.max(0, Math.min(9, options?.level ?? DEFAULT_LEVEL));
+  const brotliEnabled = options?.brotli ?? true;
+  const brotliQuality = Math.max(
+    0,
+    Math.min(11, options?.brotliQuality ?? DEFAULT_BROTLI_QUALITY),
+  );
   const filter = options?.filter ?? DEFAULT_FILTER;
   const skipFor = options?.skipFor;
 
   return async (req: Request, res: Response, next: NextFunction) => {
     // Always add Vary so caches don't serve compressed responses to clients that
-    // didn't send Accept-Encoding: gzip
+    // didn't send a matching Accept-Encoding
     res.setHeader("Vary", "Accept-Encoding");
 
     const acceptEncoding = req.rawHeaders.get("accept-encoding") || "";
-    if (!acceptsGzip(acceptEncoding)) {
+    const encoding = selectEncoding(acceptEncoding, brotliEnabled);
+    if (!encoding) {
       return next();
     }
 
@@ -73,8 +88,15 @@ export const compression = (
       return;
     }
 
-    const compressed = await gzip(buffer, { level });
-    res.setHeader("Content-Encoding", "gzip");
+    const compressed =
+      encoding === "br"
+        ? await brotliCompress(buffer, {
+            params: {
+              [zlibConstants.BROTLI_PARAM_QUALITY]: brotliQuality,
+            },
+          })
+        : await gzip(buffer, { level });
+    res.setHeader("Content-Encoding", encoding);
     res.setHeader("Content-Length", compressed.length.toString());
     // Replace the body with the compressed buffer; clears the lazy serializer
     res.setBodyDirect(compressed);
@@ -82,21 +104,52 @@ export const compression = (
 };
 
 /**
- * Returns true if the Accept-Encoding header expresses a non-zero preference for gzip.
- * Handles q-values: `gzip;q=0` means the client explicitly rejects gzip.
+ * Picks the best supported encoding from an Accept-Encoding header, honoring
+ * q-values (and `*`); Brotli wins ties with gzip. Returns null if none qualify.
  */
-function acceptsGzip(acceptEncoding: string): boolean {
+function selectEncoding(
+  acceptEncoding: string,
+  brotliEnabled: boolean,
+): CompressionEncoding | null {
+  const explicit = new Map<string, number>();
+  let wildcard: number | undefined;
+
   for (const part of acceptEncoding.split(",")) {
-    const [enc, ...params] = part.trim().split(";");
-    if (enc.trim().toLowerCase() !== "gzip") continue;
-    const qParam = params.find((p) => p.trim().startsWith("q="));
-    if (qParam) {
-      const q = parseFloat(qParam.trim().slice(2));
-      return !Number.isNaN(q) && q > 0;
+    const [rawName, ...params] = part.trim().split(";");
+    const name = rawName?.trim().toLowerCase();
+    if (!name) continue;
+
+    let q = 1;
+    for (const param of params) {
+      const [key, value] = param.trim().split("=");
+      if (key?.trim().toLowerCase() !== "q") continue;
+      const parsed = Number.parseFloat(value ?? "");
+      q = Number.isNaN(parsed) ? 0 : parsed;
     }
-    return true; // no q= means q=1.0
+
+    if (name === "*") {
+      wildcard = Math.max(wildcard ?? 0, q);
+    } else {
+      explicit.set(name, Math.max(explicit.get(name) ?? 0, q));
+    }
   }
-  return false;
+
+  const supported: CompressionEncoding[] = brotliEnabled
+    ? ["br", "gzip"]
+    : ["gzip"];
+  let selected: { encoding: CompressionEncoding; q: number } | null = null;
+
+  for (const encoding of supported) {
+    const q = explicit.has(encoding)
+      ? explicit.get(encoding)!
+      : (wildcard ?? 0);
+    if (q <= 0) continue;
+    if (!selected || q > selected.q) {
+      selected = { encoding, q };
+    }
+  }
+
+  return selected?.encoding ?? null;
 }
 
 const getBodyBuffer = (body: any): Buffer | null => {

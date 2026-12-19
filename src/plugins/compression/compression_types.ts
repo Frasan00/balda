@@ -1,6 +1,8 @@
 import type { Request } from "../../server/http/request.js";
 import type { Response } from "../../server/http/response.js";
 
+export type CompressionEncoding = "br" | "gzip";
+
 export type CompressionOptions = {
   /**
    * Minimum response size in bytes to trigger compression
@@ -9,11 +11,24 @@ export type CompressionOptions = {
   threshold?: number;
 
   /**
-   * Compression level (0-9)
+   * gzip compression level (0-9)
    * 0 = no compression, 9 = maximum compression
    * Default: 6
    */
   level?: number;
+
+  /**
+   * Enable Brotli when the client accepts it. Brotli wins ties with gzip.
+   * Default: true
+   */
+  brotli?: boolean;
+
+  /**
+   * Brotli compression quality (0-11)
+   * 0 = fastest, 11 = smallest output
+   * Default: 4
+   */
+  brotliQuality?: number;
 
   /**
    * Content types to compress (regex patterns)

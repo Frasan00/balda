@@ -36,7 +36,7 @@ All three formats are handled by a single body parser middleware that automatica
 
 ### Utilities
 
-- **[Compression](./compression)** - Gzip compression for response bodies
+- **[Compression](./compression)** - Brotli and gzip compression for response bodies
 - **[Method Override](./method-override)** - HTTP verb support via headers
 - **[Static](./static)** - Serve static files (images, CSS, JavaScript)
 - **[Cookie](./cookie)** - Parse and manage cookies
