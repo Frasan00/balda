@@ -56,11 +56,11 @@ export type ServerConnectInput<H extends NodeHttpClient = NodeHttpClient> = {
   tapOptions?: ServerTapOptions;
   /** The runtime to use for the server */
   runtime: RunTimeType;
-  /** Specific node client to use */
+  /** Specific runtime HTTP client mode (http, https, http2, http2-secure) */
   nodeHttpClient: H;
   /** The graphql options to apply to the server */
   graphql?: GraphQL;
-} & (H extends "https" ? HttpsOptions<H> : {});
+} & (H extends "https" | "http2-secure" ? HttpsOptions<H> : {});
 
 export type ServerCloseOptions = {
   /**

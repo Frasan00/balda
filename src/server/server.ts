@@ -155,8 +155,8 @@ export class Server<
    * @param options.tapOptions - Options fetch to the runtime server before the server is up and running
    * @param options.abortSignal - An optional AbortSignal to gracefully shutdown the server when aborted
    * @param options.ajvInstance - An optional AJV instance to use for validation, if not provided, a default instance will be used
-   * @param options.nodeHttpClient - The node http client to use, it can be "http", "https" or "http2-secure", by default it's "http", if you set it to "https" or "http2-secure" you must also provide the httpsOptions
-   * @param options.httpsOptions - The https options to use if the nodeHttpClient is set to "https" or "http2-secure"
+   * @param options.nodeHttpClient - The HTTP server mode, it can be "http", "https", "http2" or "http2-secure", by default it's "http", if you set it to "https" or "http2-secure" you must also provide the httpsOptions (Node.js and Bun)
+   * @param options.httpsOptions - The TLS options to use if nodeHttpClient is set to "https" or "http2-secure" (Node.js and Bun)
    */
   constructor(options?: ServerOptions<H>) {
     this.logger = (options?.logger ?? logger).child({ scope: "Balda" });

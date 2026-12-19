@@ -425,9 +425,9 @@ export default server.fetch;
 AWS Lambda has its own native `handle()` adapter. See [Deployment](../deployment/overview) for
 the full support table and details.
 
-## Node.js HTTP Client Options
+## HTTPS and HTTP/2 Server Options
 
-When running on Node.js, you can specify which HTTP module to use via the `nodeHttpClient` option:
+On Node.js and Bun, you can specify which HTTP server mode to use via the `nodeHttpClient` option:
 
 ```typescript
 const server = new Server({
@@ -515,6 +515,31 @@ For local development, you can generate self-signed certificates using tools lik
 
 :::note
 The `httpsOptions` property is **only available** when `nodeHttpClient` is set to `'https'` or `'http2-secure'`. TypeScript will enforce this at compile time.
+:::
+
+### Bun
+
+On Bun, the same `nodeHttpClient` and `httpsOptions` options map to `Bun.serve({ tls, http2 })`. Bun's `TLSOptions` also accept `Bun.file(...)` values, so you can use Bun-native TLS options directly through `tapOptions.bun` together with `http2`:
+
+```typescript
+const server = new Server({
+  port: 443,
+  tapOptions: {
+    bun: {
+      tls: {
+        key: Bun.file("./certs/private-key.pem"),
+        cert: Bun.file("./certs/certificate.pem"),
+      },
+      http2: true,
+    },
+  },
+});
+```
+
+When TLS is configured on Bun, `server.url` and the `listen` callback report an `https://` URL. HTTP/2 is negotiated via ALPN and HTTP/1.1 clients still connect normally.
+
+:::info
+Bun 1.5 does not yet support WebSockets, server push, or response trailers over HTTP/2. WebSocket clients upgrade over HTTP/1.1, which Bun continues to serve alongside HTTP/2 by default.
 :::
 
 ## Complete Example

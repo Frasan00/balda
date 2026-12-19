@@ -94,7 +94,7 @@ export type ServerPlugin =
 export type NodeHttpClient = "http" | "http2" | "https" | "http2-secure";
 
 export type ServerOptions<H extends NodeHttpClient = NodeHttpClient> = {
-  /** Specific node client to use for nodejs, default to `http` */
+  /** HTTP server mode: "http", "https", "http2", or "http2-secure" (Node.js and Bun), defaults to "http" */
   nodeHttpClient?: H;
   /** The port to listen on, uses the PORT env if present, defaults to 80 */
   port?: number;

@@ -37,8 +37,8 @@ const server = new Server({
 | `plugins`            | object            | {}        | Plugin configurations, see [Plugins Overview](../plugins/overview)                                      |
 | `swagger`            | boolean \| object | true      | Enable/configure Swagger docs                                                                           |
 | `tapOptions`         | object            | {}        | Runtime-specific server options, see [WebSockets](../websockets/overview)                               |
-| `nodeHttpClient`     | string            | "http"    | Node.js HTTP module (http, https, http2, http2-secure)                                                  |
-| `httpsOptions`       | object            | -         | TLS options for HTTPS/HTTP2 (Node.js only)                                                              |
+| `nodeHttpClient`     | string            | "http"    | HTTP server mode (http, https, http2, http2-secure) for Node.js and Bun                                 |
+| `httpsOptions`       | object            | -         | TLS options for HTTPS/HTTP2 on Node.js and Bun                                                          |
 | `exposeErrorDetails` | boolean \| "auto" | false     | Include `stack`/`cause` in built-in error bodies, see [Error Handling](../core-concepts/error-handling) |
 
 :::warning

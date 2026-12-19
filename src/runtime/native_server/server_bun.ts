@@ -1,7 +1,9 @@
 import { GraphQL } from "../../graphql/graphql.js";
 import type { Request } from "../../server/http/request.js";
+import type { NodeHttpClient } from "../../server/server_types.js";
 import type { ServerInterface } from "./server_interface.js";
 import type {
+  HttpsServerOptions,
   ServerCloseOptions,
   ServerConnectInput,
   ServerRoute,
@@ -50,6 +52,35 @@ function createUpgradeTracker(server: Bun.Server<any>): BunUpgradeTracker {
   };
 }
 
+const NODE_TLS_KEYS = [
+  "key",
+  "cert",
+  "ca",
+  "passphrase",
+  "minVersion",
+  "maxVersion",
+  "ciphers",
+  "ALPNProtocols",
+  "secureOptions",
+  "requestCert",
+  "rejectUnauthorized",
+] as const;
+
+/**
+ * Bun's TLSOptions accepts the common Node httpsOptions fields but not every
+ * Node-only one, so copy only the shared subset instead of forwarding the raw object.
+ */
+function toBunTlsOptions(options: HttpsServerOptions): Bun.TLSOptions {
+  const tls: Record<string, unknown> = {};
+  for (const key of NODE_TLS_KEYS) {
+    const value = (options as Record<string, unknown>)[key];
+    if (value !== undefined) {
+      tls[key] = value;
+    }
+  }
+  return tls as Bun.TLSOptions;
+}
+
 export class ServerBun implements ServerInterface {
   port: number;
   hostname: string;
@@ -57,6 +88,8 @@ export class ServerBun implements ServerInterface {
   routes: ServerRoute[];
   tapOptions?: ServerTapOptions;
   graphql: GraphQL;
+  nodeHttpClient: NodeHttpClient;
+  httpsOptions?: HttpsServerOptions;
   declare runtimeServer: ReturnType<typeof Bun.serve>;
   private ensureGraphQLHandler: ReturnType<
     typeof createGraphQLHandlerInitializer
@@ -69,16 +102,39 @@ export class ServerBun implements ServerInterface {
     this.host = input?.host ?? "0.0.0.0";
     this.tapOptions = input?.tapOptions;
     this.graphql = input?.graphql ?? new GraphQL();
+    this.nodeHttpClient = input?.nodeHttpClient ?? "http";
+    this.httpsOptions =
+      this.nodeHttpClient === "https" || this.nodeHttpClient === "http2-secure"
+        ? (input as unknown as ServerConnectInput<"https">)?.httpsOptions
+        : undefined;
     this.ensureGraphQLHandler = createGraphQLHandlerInitializer(this.graphql);
+
+    const isSecureMode =
+      this.nodeHttpClient === "https" || this.nodeHttpClient === "http2-secure";
+    if (isSecureMode && !this.httpsOptions && !this.tapOptions?.bun?.tls) {
+      throw new Error(
+        `httpsOptions (key, cert) are required when using ${this.nodeHttpClient} client`,
+      );
+    }
   }
 
   get url(): string {
-    return `http://${this.host}:${this.port}`;
+    const hasTls =
+      this.tapOptions?.bun?.tls !== undefined ||
+      this.httpsOptions !== undefined;
+    return `${hasTls ? "https" : "http"}://${this.host}:${this.port}`;
   }
 
   listen(): void {
     const tapOptions = this.tapOptions?.bun;
-    const { fetch, websocket, ...rest } = tapOptions ?? {};
+    const { fetch, websocket, tls, http2, ...rest } = tapOptions ?? {};
+    const bunTls =
+      tls ??
+      (this.httpsOptions ? toBunTlsOptions(this.httpsOptions) : undefined);
+    const enableHttp2 =
+      http2 ??
+      (this.nodeHttpClient === "http2" ||
+        this.nodeHttpClient === "http2-secure");
 
     const fetchHandler = createFetchHandler({
       graphql: this.graphql,
@@ -131,6 +187,8 @@ export class ServerBun implements ServerInterface {
       hostname: this.hostname,
       fetch: (req, server) => fetchHandler(req, server),
       ...(websocket ? { websocket } : {}),
+      ...(bunTls ? { tls: bunTls } : {}),
+      ...(enableHttp2 ? { http2: true } : {}),
       ...rest,
     } as Parameters<typeof Bun.serve>[0]);
   }
