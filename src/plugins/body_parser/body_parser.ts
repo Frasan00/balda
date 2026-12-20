@@ -20,6 +20,7 @@ const extractContentType = (req: Request): string | null => {
  * @param options.json - The options for the JSON middleware.
  * @param options.urlencoded - The options for the URL-encoded middleware.
  * @param options.fileParser - The options for the file parser middleware.
+ * @param options.custom - Content-type (lowercase, parameters stripped) to middleware mapping. Runs before the built-in parsers, so it can also override them.
  */
 export const bodyParser = (
   options: BodyParserOptions = {},
@@ -27,6 +28,7 @@ export const bodyParser = (
   const jsonOptions = options.json;
   const urlencodedOptions = options.urlencoded;
   const fileParserOptions = options.fileParser;
+  const customParsers = options.custom;
 
   return async (req: Request, res: Response, next: NextFunction) => {
     if (!canHaveBody(req.method)) {
@@ -39,6 +41,14 @@ export const bodyParser = (
     }
 
     const contentType = extractContentType(req);
+
+    // Custom parsers first so a registration can also override a built-in type.
+    // hasOwn guards against request-controlled keys hitting inherited keys like "constructor".
+    const customKey = contentType?.toLowerCase();
+    if (customParsers && customKey && Object.hasOwn(customParsers, customKey)) {
+      return customParsers[customKey](req, res, next);
+    }
+
     if (contentType === "application/json" && jsonOptions) {
       return json(jsonOptions)(req, res, next);
     }
