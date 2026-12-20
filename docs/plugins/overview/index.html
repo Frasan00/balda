@@ -16,7 +16,7 @@
 <meta name="twitter:title" content="Balda - Cross-Runtime Backend Framework">
 <meta name="twitter:description" content="Build fast APIs with decorators, validation, WebSocket, GraphQL, queues, and cron jobs. Runs on Node.js, Bun, and Deno.">
 <meta name="twitter:image" content="/balda/img/logo.svg"><link rel="stylesheet" href="/balda/assets/css/styles.97bfe097.css">
-<script src="/balda/assets/js/runtime~main.1f4cd116.js" defer="defer"></script>
+<script src="/balda/assets/js/runtime~main.0e716a8b.js" defer="defer"></script>
 <script src="/balda/assets/js/main.fc27d3e0.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
@@ -37,6 +37,7 @@
 <li><strong>JSON</strong> (<code>application/json</code>) - Parse JSON request bodies</li>
 <li><strong>URL Encoded</strong> (<code>application/x-www-form-urlencoded</code>) - Parse HTML form submissions</li>
 <li><strong>File Uploads</strong> (<code>multipart/form-data</code>) - Handle file uploads</li>
+<li><strong>Custom types</strong> - Register parsers for any other content type (XML, CSV, protobuf, ...)</li>
 </ul>
 <p>All three formats are handled by a single body parser middleware that automatically detects the content type and applies the appropriate parsing strategy. Configure each format independently through the plugins configuration.</p>
 <h3 class="anchor anchorWithStickyNavbar_LWe7" id="security">Security<a href="#security" class="hash-link" aria-label="Direct link to Security" title="Direct link to Security">​</a></h3>
